@@ -1,0 +1,220 @@
+<html lang="ja">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0">
+	<meta name="robots" content="noindex">
+	<title>Quartz - CV</title>
+	<link rel="shortcut icon" href="favicon.ico">
+	<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.3.0/socket.io.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="lib/overhang.min.css" />
+	<script type="text/javascript" src="lib/overhang.min.js"></script>
+	<link href="https://fonts.googleapis.com/css?family=M+PLUS+1p" rel="stylesheet">
+	<link rel="stylesheet" type="text/css" href="stylesheet.css"/>
+
+	<nav class="navbar navbar-expand-sm navbar-light" style="background-color: #1F8AF1;">
+		<img src="logo.png" width="40" height="40" class="d-inline-block align-top">
+	    <a class="navbar-brand" href="index.html" style="color: #FFF;font-style: bold;"><h2><strong>Quartz</strong></h2></a>
+	    <span class="navbar-text" style="color: #FFD700;"><em><strong>CLIENT VIEWER</strong></em></span>
+	    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar" aria-controls="navbar" aria-expanded="false">
+	      <span class="navbar-toggler-icon"></span>
+	    </button>
+
+	    <div class="collapse navbar-collapse" id="navbar">
+	      <ul class="navbar-nav mr-auto">
+	      	<li class="nav-item active leftborder">
+	      		<div class="nav-link">
+	      			<span class="text-white" style="font-size: 13;margin-left: -5px;"><strong>WS接続:</strong></span><span class="status_red" id="status"></span>
+	      		</div>
+	        </li>
+	      </ul>
+	      <form class="form-inline my-2 my-md-0">
+	        <span class="navbar-text" style="color: #FFF;">&copy; 2020</span>
+	      </form>
+	    </div>
+	</nav>
+</head>
+<body>
+	<div class="container-fluid">
+		<div class="row" id="inputclassname">
+	  		<div class="col-xl-6 mx-auto">
+	    		<div class="card bg-light mb-3 m-3">
+	  				<div class="card-header text-center" style="background-color: #aded18;"><strong>任意の組織名を入力</strong></div>
+	  					<div class="card-body text-center">
+		  					<input type="text" class="form-control" id="classname" placeholder="例：3-8、校長">
+		    				<p class="mb-0 mt-3">
+		    					<span class="btn btn-primary btn-sm" id="join">接続</span>
+		    				</p>
+	  					</div>
+				</div>
+	  		</div>
+		</div>
+
+		<div class="container-fluid" id="yt-monitor" style="display: none;">
+	  		<div class="col-xl-6 mx-auto">
+	  			<div class="embed-responsive embed-responsive-16by9 mt-3">
+	  				<div id="yt-player"></div>
+	  			</div>
+	  		</div>
+		</div>
+		<div class="container-fluid" id="monitor" style="display: none;">
+	  		<div class="col-xl-6 mx-auto">
+	  			<div class="embed-responsive embed-responsive-16by9 mt-3">
+	  				<!--URLを環境に合わせて変更する必要あり-->
+	  				<video src="" id="player" controls></video>
+	  			</div>
+	  		</div>
+	  	</div>
+	  	
+	 </div>
+
+	<div class="container-fluid text-center" style="display: none;" id="fsbuttonarea">
+		<button type="button" class="btn btn-primary mt-3" id="fsbutton">フルスクリーン(F)</button>
+	</div>
+
+	<script>
+		isytplaying = false;
+		video = $("#player").get(0);
+		fstoggle = true;
+		feedbackf = false;
+
+		$(document).keyup(function(e){
+    		if(e.keyCode == 70){
+    			if(feedbackf){
+        			$("#fsbutton").trigger("click");
+        		}
+   			}
+		});
+
+		$("#classname").keypress(function(e){
+			if(e.which == 13){
+				if($("#classname").val() == ""){
+					alert("任意の組織名を入力してください");
+				}
+				WSConnection();
+				feedbackf = true;
+				return false;
+			}
+		});
+
+		$("#join").on("click", function(){
+			if($("#classname").val() == ""){
+				alert("任意の組織名を入力してください");
+			}
+			WSConnection();
+			feedbackf = true;
+		});
+		
+		$("#fsbutton").on("click", function(){
+			if(fstoggle){
+				document.getElementById("yt-player").webkitRequestFullscreen();
+			}else{
+				document.getElementById("player").webkitRequestFullscreen();
+			}			 
+		});
+
+		var tag = document.createElement("script");
+		tag.src = "https://www.youtube.com/iframe_api";
+		var firstScriptTag = document.getElementsByTagName("script")[0];
+		firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+		function onYouTubeIframeAPIReady() {
+		   ytPlayer = new YT.Player("yt-player", {videoId: "", playerVars: {autoplay: 0}, events: {
+      			"onStateChange": onPlayerStateChange
+    		}});
+		}
+
+		function onPlayerStateChange(event){
+ 			var ytStatus = event.target.getPlayerState();
+  			if(ytStatus == YT.PlayerState.PLAYING){
+    			socket.emit("yt-startPlaying", classname);
+    			isytplaying = true;
+    		}
+  			if(ytStatus == YT.PlayerState.ENDED){
+  				socket.emit("yt-endedPlaying", classname);
+  				socket.emit("yt-currentTime", "ENDED");
+  				isytplaying = false;
+  			}
+		}
+
+		function WSConnection(){
+			//URLを環境に合わせて変更する必要あり
+			socket = io.connect(location.origin);
+
+			socket.on("welcome", function(msg){
+				classname = $("#classname").val();
+				$("#inputclassname").slideUp();
+				$("#yt-monitor").slideDown();
+				$("#fsbuttonarea").slideDown();
+				$("body").overhang({
+	  				type: "success",
+	  				message: "WebSocketサーバーに接続しました"
+				});
+				$("#status").attr("class", "status_green");
+				socket.emit("join", $("#classname").val());
+			});
+
+			socket.on("disconnect", function(){
+				$("body").overhang({
+	  				type: "error",
+	  				message: "WebSocketサーバーから切断されました"
+				});
+				$("#status").attr("class", "status_red");
+			});
+
+			socket.on("play", function(msg){
+				fstoggle = false;
+				$("#monitor").slideDown();
+				$("#yt-monitor").slideUp();
+				ytPlayer.stopVideo();
+				//URLを環境に合わせて変更する必要あり
+				video.src = `${location.origin}/videos/${msg}.mp4`;
+				video.play();
+			});
+
+			socket.on("ytplay", function(msg){
+				fstoggle = true;
+				$("#yt-monitor").slideDown();
+				$("#monitor").slideUp();
+				video.pause();
+				ytPlayer.loadVideoById({videoId: msg});
+			});
+
+			socket.on("pause", function(msg){
+				video.pause();
+				ytPlayer.pauseVideo();
+			});
+
+			socket.on("releasefs", function(msg){
+				document.webkitCancelFullScreen();
+			});
+			
+		}
+
+		video.addEventListener("play", function() {
+			socket.emit("startPlaying", classname);
+		});
+
+		video.addEventListener("pause", function() {
+			socket.emit("pausePlaying", classname);
+		});
+
+		video.addEventListener("ended", function() {
+			socket.emit("endedPlaying", classname);
+		});
+
+		function CheckCurrentTime(){
+			if(isytplaying){
+				socket.emit("yt-currentTime", parseInt(ytPlayer.getCurrentTime()));
+			}
+		}
+
+		setInterval(CheckCurrentTime, 1000);
+	</script>
+</body>
+</html>

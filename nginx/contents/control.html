@@ -1,0 +1,320 @@
+<html lang="ja">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0">
+	<meta name="robots" content="noindex">
+	<title>Quartz - MC</title>
+	<link rel="shortcut icon" href="favicon.ico">
+	<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.3.0/socket.io.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="lib/overhang.min.css" />
+	<script type="text/javascript" src="lib/overhang.min.js"></script>
+	<link href="https://fonts.googleapis.com/css?family=M+PLUS+1p" rel="stylesheet">
+	<link rel="stylesheet" type="text/css" href="stylesheet.css"/>
+
+	<nav class="navbar navbar-expand-sm navbar-light" style="background-color: #333333;">
+		<img src="logo.png" width="40" height="40" class="d-inline-block align-top">
+		<a class="navbar-brand" href="index.html" style="color: #FFF;font-style: bold;"><h2><strong>Quartz</strong></h2></a>
+		<span class="navbar-text" style="color: #FFD700;"><em><strong>MASTER CONTROL</strong></em></span>
+		<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar" aria-controls="navbar" aria-expanded="false">
+		  <span class="navbar-toggler-icon"></span>
+		</button>
+
+		<div class="collapse navbar-collapse" id="navbar">
+		  <ul class="navbar-nav mr-auto">
+			<li class="nav-item active leftborder">
+				<div class="nav-link mt-1">
+					<span class="text-white" style="font-size: 13;margin-left: -5px;"><strong>WS接続:</strong></span><span class="status_red" id="status"></span>
+				</div>
+			</li>
+		  </ul>
+		  <form class="form-inline my-2 my-md-0">
+			<span class="navbar-text" style="color: #FFF;">&copy; 2020</span>
+		  </form>
+		</div>
+	</nav>
+</head>
+<body>
+	<div class="row mx-0">
+
+		<div class="col-xl-4 col-md-6 col-xs-12">
+			<div class="card bg-light my-3 mx-2 bg-transparent" style="border-color: #2DD9FE;box-shadow: 0 10px 25px 0 rgba(0, 163, 213, 0.5);">
+				<div class="card-header text-center text-white headline"><strong>モニタリング(動画ファイル)</strong></div>
+				<div class="card img-thumbnail bg-transparent">
+					<div class="embed-responsive embed-responsive-16by9">
+						<!--URLを環境に合わせて変更する必要あり-->
+						<video src="" id="player" controls></video>
+					</div>
+				</div>
+				<div class="card-title text-center mt-2 mb-3 text-white"><strong>再生中：<span id="nowplaying"></span></strong></div>
+			</div>
+		</div>
+
+		<div class="col-xl-4 col-md-6 col-xs-12">
+			<div class="card bg-light my-3 mx-2 bg-transparent" style="border-color: #FF5161;box-shadow: 0 10px 25px 0 rgba(211, 3, 2, 0.5);">
+				<div class="card-header text-center text-white headline2"><strong>モニタリング(YouTube)</strong></div>
+				<div class="card img-thumbnail bg-transparent">
+					<div class="embed-responsive embed-responsive-16by9" id="yt-live">
+						<div id="yt-player"></div>
+					</div>
+				</div>
+				<div class="card-title text-center mt-2 mb-3 text-white"><strong>再生中：<span id="ytnowplaying"></span></strong></div>
+			</div>
+		</div>
+
+		<div class="col-xl-4 col-md-12 col-xs-12">
+			<div class="row">
+				<div class="col-xl-12 col-md-6 col-xs-12">
+					<div class="card bg-light my-3 mx-2 bg-transparent" style="border-color: #00FE9B;box-shadow: 0 10px 25px 0 rgba(2, 196, 53, 0.5);">
+						<div class="card-header text-center text-white headline3"><strong>再生コントロール</strong></div>
+							<div class="card-body bg-transparent">
+								<div class="cp_iptxt my-0">
+									<input class="ef text-white" type="text" id="filename">
+									<label>再生コードを入力</label>
+									<span class="focus_line" id="inputarea"></span>
+								</div>
+								<p class="mb-0 mt-3 text-center">
+									<span class="btn btn-primary btn-sm" id="playrequest">再生</span>
+									<span class="btn btn-danger btn-sm" id="pauserequest">一時停止</span>
+									<span class="btn btn-warning btn-sm" id="releasefsrequest">FS解除</span>
+								</p>
+							</div>
+					</div>
+				</div>
+
+				<div class="col-xl-12 col-md-6 col-xs-12">
+					<div class="card bg-light my-3 mx-2 bg-transparent" style="border-color: #FEFEFE;box-shadow: 0 10px 25px 0 rgba(255, 255, 255, 0.5);">
+						<div class="card-header text-center text-white headline6"><strong>Now</strong></div>
+						<div class="card-body text-center">
+							<p class="clock text-white my-0" style="font-size: 50;" id="clock_display">00:00:00</p>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<div class="col-xl-4 col-md-6 col-xs-12">
+				<div class="card bg-light my-3 mx-2 bg-transparent" style="border-color: #FF5ECD;box-shadow: 0 10px 25px 0 rgba(255, 3, 104, 0.5);">
+					<div class="card-header text-center text-white headline4" id="clients_headline"><strong>クライアントリスト(0)</strong></div>
+					<div class="card-body">
+						<ul class="list-group list-group-flush overflow-auto text-white" style="height:50vh;overflow-y: scroll;" id="clientlist">
+							<!--<div class="d-flex w-100 justify-content-between text-white" style="background-color: #c83dff;">
+								<h4 class="mb-1 ml-3">MacBook-Air</h4>
+								<span class="mr-2"><small>0時間5分59秒</small></span>
+							</div>
+							<p class="mb-0 ml-4">SocketID:92rQDlKm0lxi0yDOAAAC(23:01:35)</p>-->
+						</ul>
+					</div>
+				</div>
+		</div>
+
+		<div class="col-xl-8 col-md-6 col-xs-12">
+			<div class="card bg-light my-3 mx-2 bg-transparent" style="border-color: #FFDB4E;box-shadow: 0 10px 25px 0 rgba(180, 133, 5, 0.5);">
+				<div class="card-header text-center text-white headline5"><strong>ログ</strong></div>
+				<div class="card-body text-center">
+					<textarea class="form-control bg-transparent text-white" id="log" rows="12" style="font-size: 14;"></textarea>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		alert("=====使い方=====\n動画ファイルを再生→TellMe.mp4という動画を用意しています。再生コードにTellMeと入力して再生ボタンを押下すると再生できます。\nYouTubeを再生→YouTubeの動画IDの先頭に#をつけたもの(例:#jNQXAC9IVRw)を再生コードとして入力して再生ボタンを押下すると再生できます。");
+
+		video = $("#player").get(0);
+		clients = {};
+		client_count = 0;
+
+		//URLを環境に合わせて変更する必要あり
+		socket = io.connect(location.origin);
+
+		socket.on("welcome", function(msg){
+		$("body").overhang({
+			type: "success",
+			message: "WebSocketサーバーに接続しました"
+		});
+		$("#status").attr("class", "status_green");
+			addLog("WebSocketサーバーに接続しました");
+		});
+
+		socket.on("disconnect", function(){
+			$("body").overhang({
+				type: "error",
+				message: "WebSocketサーバーから切断されました"
+			});
+			$("#status").attr("class", "status_red");
+			addLog("WebSocketサーバーから切断されました");
+		});
+
+		socket.on("play", function(msg){
+			ytPlayer.stopVideo();
+			//URLを環境に合わせて変更する必要あり
+			video.src = `${location.origin}/videos/${msg}.mp4`;
+			video.play();
+			$("#nowplaying").text(msg);
+		});
+
+		socket.on("ytplay", function(msg){
+			video.pause();
+			ytPlayer.loadVideoById({videoId: msg});
+			$("#ytnowplaying").text(msg);
+		});
+
+		socket.on("pause", function(msg){
+			video.pause();
+			ytPlayer.pauseVideo();
+		});
+
+		socket.on("MC_join", function(msg){
+			addLog("[WebSocket接続] " + msg.displayName);
+			clients[msg.SocketID] = msg.displayName;
+			$("#clientlist").append('<div id="' + msg.SocketID + '"><div class="d-flex w-100 justify-content-between text-white" style="background-color: #c83dff;">\
+								<h4 class="mb-1 ml-3">' + msg.displayName + '</h4>\
+								<span class="mr-2" id="' + msg.SocketID + '_currentTime"></span>\
+							</div>\
+							<p class="mb-1 ml-4">SocketID:' + msg.SocketID + '(' + NowTime() + ')</p></div>');
+			client_count++;
+			$("#clients_headline").html("クライアントリスト(" + client_count + ")");
+		});
+
+		socket.on("disconnected", function(msg){
+			addLog("[WebSocket切断] " + clients[msg]);
+			delete clients[msg];
+			$("#" + msg).remove();
+			client_count--;
+			$("#clients_headline").html("クライアントリスト(" + client_count + ")");
+		});
+
+		socket.on("startPlaying", function(msg){
+			addLog("[動画再生開始] " + msg);
+		});
+
+		socket.on("yt-startPlaying", function(msg){
+			addLog("[YouTube再生開始] " + msg);
+		});
+
+		socket.on("yt-endedPlaying", function(msg){
+			addLog("[YouTube再生終了] " + msg);
+		});
+
+		socket.on("pausePlaying", function(msg){
+			addLog("[動画再生停止] " + msg);
+		});
+
+		socket.on("endedPlaying", function(msg){
+			addLog("[動画再生終了] " + msg);
+		});
+
+		socket.on("yt-currentTime", function(msg){
+			if(msg.msg == "ENDED"){
+				$("#" + msg.ID + "_currentTime").html("再生終了");
+			}else{
+				$("#" + msg.ID + "_currentTime").html(toHms(msg.msg));
+			}
+		});
+
+		$("#playrequest").on("click", function(){
+			playRequest();
+		});
+
+		$("#filename").keypress(function(e){
+			if(e.which == 13){
+				playRequest();
+				return false;
+			}
+		});
+
+		$("#pauserequest").on("click", function(){
+			socket.emit("pause");
+			addLog("【MASTER CONTROL】再生中の動画の一時停止リクエストを一括送信しました");
+			$("#inputarea").html("");
+		});
+
+		$("#releasefsrequest").on("click", function(){
+			socket.emit("releasefs");
+			addLog("【MASTER CONTROL】FS解除リクエストを一括送信しました");
+		});
+
+		var tag = document.createElement("script");
+		tag.src = "https://www.youtube.com/iframe_api";
+		var firstScriptTag = document.getElementsByTagName("script")[0];
+		firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+		function onYouTubeIframeAPIReady(){
+		    ytPlayer = new YT.Player("yt-player", {videoId: "", playerVars: {autoplay: 0}, events: {
+      			"onStateChange": onPlayerStateChange
+    		}});
+		}
+
+		function onPlayerStateChange(event){
+ 			var ytStatus = event.target.getPlayerState();
+  			if(ytStatus == YT.PlayerState.ENDED){
+  				$("#ytnowplaying").text("");
+  			}
+		}
+
+		function playRequest(){
+			if($("#filename").val().slice(0, 1) == "#"){
+				var youtubeID = $("#filename").val().slice(1);
+				socket.emit("ytplay", youtubeID);
+				addLog("【MASTER CONTROL】YouTubeの再生リクエストを一括送信しました - ID:" + $("#filename").val());
+			}else{
+				socket.emit("play", $("#filename").val());
+				addLog("【MASTER CONTROL】動画の再生リクエストを一括送信しました - ファイル名:" + $("#filename").val());
+			}
+			$("#filename").val("");
+		}
+
+		function addLog(msg){
+			$("#log").val(NowTime() + " - " + msg + "\n" + $("#log").val());
+		}
+
+		function NowTime(){
+			var date = new Date();
+			var datetime = date.getHours().toString().padStart(2, "0") + ":" + date.getMinutes().toString().padStart(2, "0") + ":" + date.getSeconds().toString().padStart(2, "0");
+			return datetime;
+		}
+
+		function toHms(t){
+			var hms = "";
+			var h = t / 3600 | 0;
+			var m = t % 3600 / 60 | 0;
+			var s = t % 60;
+			if (h != 0) {
+				hms = h + "時間" + padZero(m) + "分" + padZero(s) + "秒";
+			} else if (m != 0) {
+				hms = m + "分" + padZero(s) + "秒";
+			} else {
+				hms = s + "秒";
+			}
+			return hms;
+			function padZero(v) {
+				if (v < 10) {
+					return "0" + v;
+				} else {
+					return v;
+				}
+			}
+		}
+
+		function Clock(){
+			var date = new Date();
+			var nowtime = date.getHours().toString().padStart(2, "0") + ":" + date.getMinutes().toString().padStart(2, "0") + ":" + date.getSeconds().toString().padStart(2, "0");
+			$("#clock_display").html(nowtime);
+		}
+
+		setInterval(Clock, 1000);
+
+		video.addEventListener("ended", function() {
+			$("#nowplaying").text("");
+		});
+
+	</script>
+</body>
+</html>
